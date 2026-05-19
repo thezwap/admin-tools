@@ -64,6 +64,17 @@ describe('QueryCellView', () => {
     expect(screen.getByText(/WHERE id = 99/)).toBeInTheDocument();
   });
 
+  it('leaves {{steps.*}} token intact when path does not resolve', () => {
+    // rows.0.id exists but rows.0.missing does not — should keep original token
+    const missingPathCell: QueryCell = {
+      id: '4', type: 'query', label: 'Test', dbType: 'mssql',
+      connectionName: 'PROD_SQL', sql: "SELECT {{steps.Get Users.rows.0.missing}}",
+    };
+    const priorResults = { 'Get Users': { rows: [{ id: 99 }] } };
+    render(<QueryCellView cell={missingPathCell} paramValues={{}} priorResults={priorResults} connections={connections} onResult={noop} />);
+    expect(screen.getByText(/\{\{steps\.Get Users\.rows\.0\.missing\}\}/)).toBeInTheDocument();
+  });
+
   it('shows prior step hints when priorResults are available', () => {
     const priorResults = { 'Get Users': { rows: [] } };
     render(<QueryCellView cell={updateCell} paramValues={{}} priorResults={priorResults} connections={connections} onResult={noop} />);

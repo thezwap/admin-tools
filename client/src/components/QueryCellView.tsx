@@ -13,12 +13,12 @@ interface Props {
 }
 
 /** Resolve a dot-path like "rows.0.id" against an object */
-function getPath(obj: unknown, path: string): string {
+function getPath(obj: unknown, path: string, fallback: string): string {
   const val = path.split('.').reduce<unknown>((cur, key) => {
     if (cur == null) return undefined;
     return (cur as Record<string, unknown>)[key];
   }, obj);
-  return val == null ? `{{steps.${path}}}` : String(val);
+  return val == null ? fallback : String(val);
 }
 
 /**
@@ -39,7 +39,7 @@ function interpolate(
       const label = Object.keys(steps).find(l => rest === l || rest.startsWith(l + '.'));
       if (!label) return match;
       const subPath = rest.slice(label.length).replace(/^\./, '');
-      return subPath ? getPath(steps[label], subPath) : JSON.stringify(steps[label]);
+      return subPath ? getPath(steps[label], subPath, match) : JSON.stringify(steps[label]);
     }
     return params[trimmed] ?? match;
   });
