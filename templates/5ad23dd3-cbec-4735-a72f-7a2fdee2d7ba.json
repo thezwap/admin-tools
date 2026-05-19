@@ -1,7 +1,7 @@
 {
   "id": "5ad23dd3-cbec-4735-a72f-7a2fdee2d7ba",
   "createdAt": "2026-05-19T01:07:11.805Z",
-  "updatedAt": "2026-05-19T04:31:50.320Z",
+  "updatedAt": "2026-05-19T20:45:29.716Z",
   "name": "Fix Albi Quote Date",
   "description": "After saving a change to Albi Deal, the QuoteDate gets updated. This sets it back to a previous date",
   "tags": [
@@ -22,6 +22,18 @@
       "dbType": "mssql",
       "connectionName": "LOCAL_SQL",
       "sql": "SELECT [QuoteDate], [clientid] FROM Quotes WHERE QuoteID = {{QuoteID}};"
+    },
+    {
+      "id": "bd67f720-8607-4683-b118-45948b39e496",
+      "type": "form",
+      "label": "New Form",
+      "fields": [
+        {
+          "name": "Current Quote Date",
+          "label": "{{steps.GetDate.rows.0.QuoteDate}}",
+          "type": "text"
+        }
+      ]
     },
     {
       "id": "c4bb76b5-ef09-447c-b2db-f72c13251c4f",

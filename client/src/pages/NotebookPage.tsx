@@ -29,12 +29,12 @@ export default function NotebookPage() {
   if (error) return <div className="error-page">{error}</div>;
   if (!template) return <div className="loading">Loading…</div>;
 
-  // Build a label→result map for cells that have run, in order
+  // Build a stepId→result map for cells that have run, in order
   function priorResults(currentIndex: number): Record<string, unknown> {
     const out: Record<string, unknown> = {};
     for (let i = 0; i < currentIndex; i++) {
       const c = template!.cells[i];
-      if (cellResults[c.id] !== undefined) out[c.label] = cellResults[c.id];
+      if (cellResults[c.id] !== undefined) out[c.stepId] = cellResults[c.id];
     }
     return out;
   }

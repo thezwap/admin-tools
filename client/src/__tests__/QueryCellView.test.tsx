@@ -5,16 +5,16 @@ import * as apiModule from '../api';
 import type { QueryCell, Connection } from '../types';
 
 const selectCell: QueryCell = {
-  id: '1', type: 'query', label: 'Get Users', dbType: 'mssql',
+  id: '1', type: 'query', label: 'Get Users', stepId: 'Step1', dbType: 'mssql',
   connectionName: 'PROD_SQL', sql: 'SELECT * FROM users WHERE id = {{userId}}',
 };
 const updateCell: QueryCell = {
-  id: '2', type: 'query', label: 'Fix Email', dbType: 'mssql',
+  id: '2', type: 'query', label: 'Fix Email', stepId: 'Step2', dbType: 'mssql',
   connectionName: 'PROD_SQL', sql: 'UPDATE users SET email = {{email}} WHERE id = {{userId}}',
 };
 const stepsCell: QueryCell = {
-  id: '3', type: 'query', label: 'Update From Step', dbType: 'mssql',
-  connectionName: 'PROD_SQL', sql: "UPDATE users SET flag=1 WHERE id = {{steps.Get Users.rows.0.id}}",
+  id: '3', type: 'query', label: 'Update From Step', stepId: 'Step3', dbType: 'mssql',
+  connectionName: 'PROD_SQL', sql: "UPDATE users SET flag=1 WHERE id = {{steps.Step1.rows.0.id}}",
 };
 const connections: Connection[] = [{ name: 'PROD_SQL', type: 'mssql' }];
 const noop = () => {};
@@ -59,27 +59,26 @@ describe('QueryCellView', () => {
   });
 
   it('interpolates steps.* references into SQL display', () => {
-    const priorResults = { 'Get Users': { rows: [{ id: 99 }] } };
+    const priorResults = { 'Step1': { rows: [{ id: 99 }] } };
     render(<QueryCellView cell={stepsCell} paramValues={{}} priorResults={priorResults} connections={connections} onResult={noop} />);
     expect(screen.getByText(/WHERE id = 99/)).toBeInTheDocument();
   });
 
   it('leaves {{steps.*}} token intact when path does not resolve', () => {
-    // rows.0.id exists but rows.0.missing does not — should keep original token
     const missingPathCell: QueryCell = {
-      id: '4', type: 'query', label: 'Test', dbType: 'mssql',
-      connectionName: 'PROD_SQL', sql: "SELECT {{steps.Get Users.rows.0.missing}}",
+      id: '4', type: 'query', label: 'Test', stepId: 'Step4', dbType: 'mssql',
+      connectionName: 'PROD_SQL', sql: "SELECT {{steps.Step1.rows.0.missing}}",
     };
-    const priorResults = { 'Get Users': { rows: [{ id: 99 }] } };
+    const priorResults = { 'Step1': { rows: [{ id: 99 }] } };
     render(<QueryCellView cell={missingPathCell} paramValues={{}} priorResults={priorResults} connections={connections} onResult={noop} />);
-    expect(screen.getByText(/\{\{steps\.Get Users\.rows\.0\.missing\}\}/)).toBeInTheDocument();
+    expect(screen.getByText(/\{\{steps\.Step1\.rows\.0\.missing\}\}/)).toBeInTheDocument();
   });
 
   it('shows prior step hints when priorResults are available', () => {
-    const priorResults = { 'Get Users': { rows: [] } };
+    const priorResults = { 'Step1': { rows: [] } };
     render(<QueryCellView cell={updateCell} paramValues={{}} priorResults={priorResults} connections={connections} onResult={noop} />);
     expect(screen.getByText(/Prior steps:/)).toBeInTheDocument();
-    expect(screen.getByText(/steps\.Get Users/)).toBeInTheDocument();
+    expect(screen.getByText(/steps\.Step1/)).toBeInTheDocument();
   });
 
   it('calls onResult after a committed run', async () => {

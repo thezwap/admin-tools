@@ -8,6 +8,7 @@ export interface QueryCell {
   id: string;
   type: 'query';
   label: string;
+  stepId: string;
   dbType: 'mssql' | 'mongodb';
   connectionName: string;
   sql?: string;
@@ -21,6 +22,7 @@ export interface FormCell {
   id: string;
   type: 'form';
   label: string;
+  stepId: string;
   fields: { name: string; label: string; type: string }[];
 }
 

@@ -43,16 +43,27 @@ export default function TemplateEditor() {
   }
 
   // Cells
+  function nextStepId(cells: Cell[]) {
+    const existing = new Set(cells.map(c => c.stepId));
+    let n = cells.length + 1;
+    while (existing.has(`Step${n}`)) n++;
+    return `Step${n}`;
+  }
+  function isStepIdDuplicate(stepId: string, excludeIndex: number) {
+    return form.cells.some((c, i) => i !== excludeIndex && c.stepId === stepId);
+  }
   function addQueryCell() {
+    const cells = form.cells;
     const cell: QueryCell = {
-      id: randomUUID(), type: 'query', label: 'New Query',
+      id: randomUUID(), type: 'query', label: 'New Query', stepId: nextStepId(cells),
       dbType: 'mssql', connectionName: connections[0]?.name ?? '', sql: '',
     };
-    setField('cells', [...form.cells, cell]);
+    setField('cells', [...cells, cell]);
   }
   function addFormCell() {
-    const cell: FormCell = { id: randomUUID(), type: 'form', label: 'New Form', fields: [] };
-    setField('cells', [...form.cells, cell]);
+    const cells = form.cells;
+    const cell: FormCell = { id: randomUUID(), type: 'form', label: 'New Form', stepId: nextStepId(cells), fields: [] };
+    setField('cells', [...cells, cell]);
   }
   function updateCell(i: number, patch: Partial<Cell>) {
     setField('cells', form.cells.map((c, j) => j === i ? { ...c, ...patch } as Cell : c));
@@ -151,6 +162,15 @@ export default function TemplateEditor() {
                 className="cell-label-input"
                 value={cell.label}
                 onChange={e => updateCell(i, { label: e.target.value })}
+              />
+              <input
+                className={`cell-stepid-input${isStepIdDuplicate(cell.stepId, i) ? ' input-error' : ''}`}
+                value={cell.stepId}
+                title={isStepIdDuplicate(cell.stepId, i) ? 'Step ID already in use' : 'Step ID'}
+                onChange={e => {
+                  const val = e.target.value.replace(/\s/g, '');
+                  if (!isStepIdDuplicate(val, i)) updateCell(i, { stepId: val });
+                }}
               />
               <span className="cell-type-badge">{cell.type}</span>
               <button onClick={() => moveCell(i, -1)} disabled={i === 0}>↑</button>

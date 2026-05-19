@@ -180,6 +180,8 @@ label { display: flex; flex-direction: column; gap: 4px; font-weight: 500; }
 }
 .cell-label-input { flex: 1; font-weight: 600; }
 .cell-type-badge { font-size: 11px; color: #888; background: #e8e8e8; padding: 2px 6px; border-radius: 4px; }
+.cell-stepid-input { width: 90px; font-size: 12px; font-family: monospace; color: #3a5bc7; }
+.input-error { border-color: #e53935; background: #fff5f5; }
 .cell-editor-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
 .row { display: flex; gap: 12px; }
 .row label { flex: 1; }

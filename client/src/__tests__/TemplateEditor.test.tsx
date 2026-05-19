@@ -37,18 +37,29 @@ describe('TemplateEditor', () => {
     expect(screen.getAllByPlaceholderText('name')).toHaveLength(1);
   });
 
-  it('adds a query cell', async () => {
+  it('adds a query cell with auto-assigned stepId', async () => {
     renderEditor();
     await screen.findByText('New Template');
     fireEvent.click(screen.getByRole('button', { name: '+ Query Cell' }));
     expect(screen.getByText('query')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('Step1')).toBeInTheDocument();
   });
 
-  it('adds a form cell', async () => {
+  it('adds a form cell with auto-assigned stepId', async () => {
     renderEditor();
     await screen.findByText('New Template');
     fireEvent.click(screen.getByRole('button', { name: '+ Form Cell' }));
     expect(screen.getByText('form')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('Step1')).toBeInTheDocument();
+  });
+
+  it('assigns incrementing stepIds for multiple cells', async () => {
+    renderEditor();
+    await screen.findByText('New Template');
+    fireEvent.click(screen.getByRole('button', { name: '+ Query Cell' }));
+    fireEvent.click(screen.getByRole('button', { name: '+ Query Cell' }));
+    expect(screen.getByDisplayValue('Step1')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('Step2')).toBeInTheDocument();
   });
 
   it('calls createTemplate on save for new template', async () => {
