@@ -1,0 +1,68 @@
+{
+  "id": "9f34ff3a-6949-450f-af5e-b71a1da58bd2",
+  "createdAt": "2026-05-19T21:13:08.748Z",
+  "updatedAt": "2026-05-19T21:32:53.955Z",
+  "name": "Update Hubspot DealID for Albi Quote or Order",
+  "description": "Update Hubspot DealID in SQL DB for Albi Quote or Order",
+  "tags": [
+    "Albi"
+  ],
+  "parameters": [
+    {
+      "name": "QuoteOrOrderID",
+      "type": "string",
+      "defaultValue": ""
+    }
+  ],
+  "cells": [
+    {
+      "id": "74d2a619-10b2-44bd-af22-5f16361685e9",
+      "type": "query",
+      "label": "Get Existing HS Deal ID for Quote",
+      "stepId": "Step1",
+      "dbType": "mssql",
+      "connectionName": "LOCAL_SQL",
+      "sql": "SELECT QuoteID, HubspotDealID FROM [Quotes] WHERE QuoteID = {{QuoteOrOrderID}};"
+    },
+    {
+      "id": "795d7b98-d15a-42c8-b2f7-24b9c9a75503",
+      "type": "query",
+      "label": "Get Existing HS Deal ID for Order",
+      "stepId": "Step2",
+      "dbType": "mssql",
+      "connectionName": "LOCAL_SQL",
+      "sql": "SELECT OrderID, HubspotDealID FROM [Orders] WHERE OrderID = {{QuoteOrOrderID}};"
+    },
+    {
+      "id": "e1125dc1-68f8-4894-b7cb-be6937ca83c7",
+      "type": "form",
+      "label": "Enter Hubspot Deal ID",
+      "stepId": "Step3",
+      "fields": [
+        {
+          "name": "NewHubspotDealID",
+          "label": "New Hubspot Deal ID for the Albi Deal",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "0ae333cb-344f-42e8-a76c-a5b0df098750",
+      "type": "query",
+      "label": "Update Albi Quote",
+      "stepId": "Step4",
+      "dbType": "mssql",
+      "connectionName": "LOCAL_SQL",
+      "sql": "UPDATE Quotes SET HubspotDealID = {{NewHubspotDealID}} WHERE QuoteID = {{QuoteOrOrderID}};"
+    },
+    {
+      "id": "e3f13866-80a3-4149-a6de-03db7c7b3660",
+      "type": "query",
+      "label": "Update Albi Order",
+      "stepId": "Step5",
+      "dbType": "mssql",
+      "connectionName": "LOCAL_SQL",
+      "sql": "UPDATE Orders SET HubspotDealID = {{NewHubspotDealID}} WHERE OrderID = {{QuoteOrOrderID}};"
+    }
+  ]
+}

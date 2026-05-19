@@ -90,6 +90,7 @@ export default function QueryCellView({ cell, paramValues, priorResults, connect
 
   const connExists = connections.some(c => c.name === cell.connectionName);
   const availableSteps = Object.keys(priorResults);
+  const selfRef = (cell.sql ?? cell.filter ?? '').includes(`{{steps.${cell.stepId}.`);
 
   return (
     <div className={`cell cell-query status-${status}`}>
@@ -97,6 +98,7 @@ export default function QueryCellView({ cell, paramValues, priorResults, connect
         <span className="cell-label">{cell.label}</span>
         <span className="cell-type">query · {cell.dbType}</span>
         {!connExists && <span className="warn">⚠ connection "{cell.connectionName}" not configured</span>}
+        {selfRef && <span className="warn">⚠ references own step ID "{cell.stepId}" — use a prior step's ID instead</span>}
       </div>
 
       {availableSteps.length > 0 && (
