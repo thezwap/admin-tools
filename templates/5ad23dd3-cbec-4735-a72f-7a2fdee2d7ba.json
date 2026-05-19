@@ -1,7 +1,7 @@
 {
   "id": "5ad23dd3-cbec-4735-a72f-7a2fdee2d7ba",
   "createdAt": "2026-05-19T01:07:11.805Z",
-  "updatedAt": "2026-05-19T22:05:11.044Z",
+  "updatedAt": "2026-05-19T22:08:02.433Z",
   "name": "Fix Albi Quote Date",
   "description": "After saving a change to Albi Deal, the QuoteDate gets updated. This sets it back to a previous date that you enter",
   "tags": [
@@ -43,7 +43,7 @@
       "label": "GetRef",
       "dbType": "mssql",
       "connectionName": "LOCAL_SQL",
-      "sql": "UPDATE Quotes SET QuoteDate = CONVERT(date, '{{steps.Step2.NewQuoteDate}}')",
+      "sql": "UPDATE Quotes SET QuoteDate = CONVERT(date, '{{steps.Step2.NewQuoteDate}}') WHERE QuoteID = {{QuoteID}};",
       "stepId": "Step3"
     }
   ]

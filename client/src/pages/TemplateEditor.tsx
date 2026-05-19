@@ -163,15 +163,18 @@ export default function TemplateEditor() {
                 value={cell.label}
                 onChange={e => updateCell(i, { label: e.target.value })}
               />
-              <input
-                className={`cell-stepid-input${isStepIdDuplicate(cell.stepId, i) ? ' input-error' : ''}`}
-                value={cell.stepId}
-                title={isStepIdDuplicate(cell.stepId, i) ? 'Step ID already in use' : 'Step ID'}
-                onChange={e => {
+              <div className="cell-stepid-wrap">
+                <input
+                  className={`cell-stepid-input${isStepIdDuplicate(cell.stepId, i) ? ' input-error' : ''}`}
+                  value={cell.stepId}
+                  title={isStepIdDuplicate(cell.stepId, i) ? 'Step ID already in use' : 'Step ID — use in {{steps.ID.field}}'}
+                  onChange={e => {
                   const val = e.target.value.replace(/\s/g, '');
                   if (!isStepIdDuplicate(val, i)) updateCell(i, { stepId: val });
                 }}
               />
+                <span className="stepid-hint">{'{{steps.' + cell.stepId + '.…}}'}</span>
+              </div>
               <span className="cell-type-badge">{cell.type}</span>
               <button onClick={() => moveCell(i, -1)} disabled={i === 0}>↑</button>
               <button onClick={() => moveCell(i, 1)} disabled={i === form.cells.length - 1}>↓</button>
