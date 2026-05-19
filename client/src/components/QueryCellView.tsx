@@ -96,6 +96,7 @@ export default function QueryCellView({ cell, paramValues, priorResults, connect
     <div className={`cell cell-query status-${status}`}>
       <div className="cell-header">
         <span className="cell-label">{cell.label}</span>
+        <span className="cell-stepid-badge">{cell.stepId}</span>
         <span className="cell-type">query · {cell.dbType}</span>
         {!connExists && <span className="warn">⚠ connection "{cell.connectionName}" not configured</span>}
         {selfRef && <span className="warn">⚠ references own step ID "{cell.stepId}" — use a prior step's ID instead</span>}

@@ -43,6 +43,7 @@ export default function FormCellView({ cell, priorResults = {}, onSubmit }: Prop
     <div className="cell cell-form">
       <div className="cell-header">
         <span className="cell-label">{cell.label}</span>
+        <span className="cell-stepid-badge">{cell.stepId}</span>
         <span className="cell-type">form</span>
       </div>
 
