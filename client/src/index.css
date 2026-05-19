@@ -121,6 +121,36 @@ label { display: flex; flex-direction: column; gap: 4px; font-weight: 500; }
   font-size: 11px;
   color: #3a5bc7;
 }
+.step-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #f0f4ff;
+  border: 1px solid #c5d0f0;
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+.step-chip code {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 11px;
+  color: #3a5bc7;
+}
+.step-chip-resolved {
+  background: #e8f5e9;
+  border-color: #a5d6a7;
+}
+.step-chip-resolved code { color: #2e7d32; }
+.step-chip-value {
+  font-size: 11px;
+  font-weight: 600;
+  color: #1b5e20;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 .code {
   background: #f8f8f8;

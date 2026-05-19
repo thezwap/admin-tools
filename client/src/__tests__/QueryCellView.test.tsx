@@ -71,14 +71,18 @@ describe('QueryCellView', () => {
     };
     const priorResults = { 'Step1': { rows: [{ id: 99 }] } };
     render(<QueryCellView cell={missingPathCell} paramValues={{}} priorResults={priorResults} connections={connections} onResult={noop} />);
-    expect(screen.getByText(/\{\{steps\.Step1\.rows\.0\.missing\}\}/)).toBeInTheDocument();
+    // Token appears in both the chip and the SQL preview — both should show the unresolved token
+    expect(screen.getAllByText(/\{\{steps\.Step1\.rows\.0\.missing\}\}/).length).toBeGreaterThan(0);
   });
 
-  it('shows prior step hints when priorResults are available', () => {
+  it('shows step chips when priorResults are available', () => {
+    const cellWithRef: QueryCell = {
+      ...updateCell,
+      sql: 'UPDATE users SET x=1 WHERE id = {{steps.Step1.rows.0.id}}',
+    };
     const priorResults = { 'Step1': { rows: [] } };
-    render(<QueryCellView cell={updateCell} paramValues={{}} priorResults={priorResults} connections={connections} onResult={noop} />);
-    expect(screen.getByText(/Prior steps:/)).toBeInTheDocument();
-    expect(screen.getByText(/steps\.Step1/)).toBeInTheDocument();
+    render(<QueryCellView cell={cellWithRef} paramValues={{}} priorResults={priorResults} connections={connections} onResult={noop} />);
+    expect(screen.getAllByText(/steps\.Step1\.rows\.0\.id/).length).toBeGreaterThan(0);
   });
 
   it('calls onResult after a committed run', async () => {

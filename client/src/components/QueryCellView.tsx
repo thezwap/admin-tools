@@ -109,13 +109,26 @@ export default function QueryCellView({ cell, paramValues, priorResults, connect
         {missingDeps && <span className="warn">⚠ waiting for: {missingSteps.join(', ')}</span>}
       </div>
 
-      {availableSteps.length > 0 && (
-        <div className="steps-hint">
-          Prior steps: {availableSteps.map(l => (
-            <code key={l}>{'{{steps.' + l + '.…}}'}</code>
-          ))}
-        </div>
-      )}
+      {availableSteps.length > 0 && (() => {
+        // Extract all {{steps.X.path}} tokens used in this cell
+        const used = [...content.matchAll(/\{\{(steps\.[\w.]+)\}\}/g)].map(m => m[1]);
+        const unique = [...new Set(used)];
+        if (unique.length === 0) return null;
+        return (
+          <div className="steps-hint">
+            {unique.map(ref => {
+              const resolved = interp(`{{${ref}}}`);
+              const hasValue = resolved !== `{{${ref}}}`;
+              return (
+                <span key={ref} className={`step-chip${hasValue ? ' step-chip-resolved' : ''}`}>
+                  <code>{`{{${ref}}}`}</code>
+                  {hasValue && <span className="step-chip-value">{resolved}</span>}
+                </span>
+              );
+            })}
+          </div>
+        );
+      })()}
 
       {cell.dbType === 'mssql' && (
         <pre className="code">{interp(cell.sql ?? '')}</pre>
