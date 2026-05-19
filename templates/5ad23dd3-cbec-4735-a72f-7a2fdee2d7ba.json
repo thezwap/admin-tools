@@ -1,0 +1,27 @@
+{
+  "id": "5ad23dd3-cbec-4735-a72f-7a2fdee2d7ba",
+  "createdAt": "2026-05-19T01:07:11.805Z",
+  "updatedAt": "2026-05-19T04:17:52.781Z",
+  "name": "Fix Albi Quote Date",
+  "description": "After saving a change to Albi Deal, the QuoteDate gets updated. This sets it back to a previous date",
+  "tags": [
+    "Albi"
+  ],
+  "parameters": [
+    {
+      "name": "QuoteID",
+      "type": "string",
+      "defaultValue": ""
+    }
+  ],
+  "cells": [
+    {
+      "id": "7922ecf0-5f14-49ba-8da5-703059b16ade",
+      "type": "query",
+      "label": "New Query",
+      "dbType": "mssql",
+      "connectionName": "LOCAL_SQL",
+      "sql": "SELECT * FROM Quotes WHERE QuoteID = {{QuoteID}};"
+    }
+  ]
+}

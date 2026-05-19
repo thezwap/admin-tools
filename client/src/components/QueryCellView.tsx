@@ -7,14 +7,45 @@ type Status = 'idle' | 'running' | 'dry-run-result' | 'committed' | 'error';
 interface Props {
   cell: QueryCellType;
   paramValues: Record<string, string>;
+  priorResults: Record<string, unknown>;
   connections: Connection[];
+  onResult: (result: unknown) => void;
 }
 
-function interpolate(template: string, params: Record<string, string>): string {
-  return template.replace(/\{\{(\w+)\}\}/g, (_, k) => params[k] ?? `{{${k}}}`);
+/** Resolve a dot-path like "rows.0.id" against an object */
+function getPath(obj: unknown, path: string): string {
+  const val = path.split('.').reduce<unknown>((cur, key) => {
+    if (cur == null) return undefined;
+    return (cur as Record<string, unknown>)[key];
+  }, obj);
+  return val == null ? `{{steps.${path}}}` : String(val);
 }
 
-export default function QueryCellView({ cell, paramValues, connections }: Props) {
+/**
+ * Interpolates {{param}} from paramValues and {{steps.CellLabel.path}} from priorResults.
+ * e.g. {{steps.Get User.rows.0.id}}
+ */
+function interpolate(
+  template: string,
+  params: Record<string, string>,
+  steps: Record<string, unknown>
+): string {
+  return template.replace(/\{\{([\w\s.]+)\}\}/g, (match, key: string) => {
+    const trimmed = key.trim();
+    if (trimmed.startsWith('steps.')) {
+      // steps.<CellLabel>.<dotpath>  — label may contain spaces
+      const rest = trimmed.slice(6); // strip "steps."
+      // Find which label matches (labels can contain spaces, so match greedily against known labels)
+      const label = Object.keys(steps).find(l => rest === l || rest.startsWith(l + '.'));
+      if (!label) return match;
+      const subPath = rest.slice(label.length).replace(/^\./, '');
+      return subPath ? getPath(steps[label], subPath) : JSON.stringify(steps[label]);
+    }
+    return params[trimmed] ?? match;
+  });
+}
+
+export default function QueryCellView({ cell, paramValues, priorResults, connections, onResult }: Props) {
   const [status, setStatus] = useState<Status>('idle');
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -23,6 +54,10 @@ export default function QueryCellView({ cell, paramValues, connections }: Props)
     ? /^\s*(insert|update|delete|merge|truncate)\b/i.test(cell.sql ?? '')
     : cell.operation !== 'find';
 
+  function interp(s: string) {
+    return interpolate(s, paramValues, priorResults);
+  }
+
   async function run(dryRun: boolean) {
     setStatus('running');
     setError(null);
@@ -30,7 +65,7 @@ export default function QueryCellView({ cell, paramValues, connections }: Props)
       const base = { connectionName: cell.connectionName, dbType: cell.dbType, dryRun };
       let body: Record<string, unknown>;
       if (cell.dbType === 'mssql') {
-        body = { ...base, sql: interpolate(cell.sql ?? '', paramValues) };
+        body = { ...base, sql: interp(cell.sql ?? '') };
       } else {
         const [dbName, ...rest] = (cell.connectionName ?? '').split('/');
         body = {
@@ -38,13 +73,15 @@ export default function QueryCellView({ cell, paramValues, connections }: Props)
           dbName: rest.length ? rest.join('/') : dbName,
           collection: cell.collection,
           operation: cell.operation,
-          filter: cell.filter ? interpolate(cell.filter, paramValues) : '{}',
-          update: cell.update ? interpolate(cell.update, paramValues) : undefined,
+          filter: interp(cell.filter ?? '{}'),
+          update: cell.update ? interp(cell.update) : undefined,
         };
       }
       const res = await api.execute(body);
       setResult(res);
-      setStatus(dryRun && isMutating ? 'dry-run-result' : 'committed');
+      const isDryRunPreview = dryRun && isMutating;
+      setStatus(isDryRunPreview ? 'dry-run-result' : 'committed');
+      if (!isDryRunPreview) onResult(res);
     } catch (e) {
       setError((e as Error).message);
       setStatus('error');
@@ -52,6 +89,7 @@ export default function QueryCellView({ cell, paramValues, connections }: Props)
   }
 
   const connExists = connections.some(c => c.name === cell.connectionName);
+  const availableSteps = Object.keys(priorResults);
 
   return (
     <div className={`cell cell-query status-${status}`}>
@@ -61,12 +99,20 @@ export default function QueryCellView({ cell, paramValues, connections }: Props)
         {!connExists && <span className="warn">⚠ connection "{cell.connectionName}" not configured</span>}
       </div>
 
+      {availableSteps.length > 0 && (
+        <div className="steps-hint">
+          Prior steps: {availableSteps.map(l => (
+            <code key={l}>{'{{steps.' + l + '.…}}'}</code>
+          ))}
+        </div>
+      )}
+
       {cell.dbType === 'mssql' && (
-        <pre className="code">{interpolate(cell.sql ?? '', paramValues)}</pre>
+        <pre className="code">{interp(cell.sql ?? '')}</pre>
       )}
       {cell.dbType === 'mongodb' && (
         <pre className="code">
-          {cell.collection}.{cell.operation}({interpolate(cell.filter ?? '{}', paramValues)})
+          {cell.collection}.{cell.operation}({interp(cell.filter ?? '{}')})
         </pre>
       )}
 

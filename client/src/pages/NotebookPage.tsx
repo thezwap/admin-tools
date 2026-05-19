@@ -11,6 +11,8 @@ export default function NotebookPage() {
   const [template, setTemplate] = useState<Template | null>(null);
   const [connections, setConnections] = useState<Connection[]>([]);
   const [paramValues, setParamValues] = useState<Record<string, string>>({});
+  // cellId → last result from that cell
+  const [cellResults, setCellResults] = useState<Record<string, unknown>>({});
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -26,6 +28,16 @@ export default function NotebookPage() {
 
   if (error) return <div className="error-page">{error}</div>;
   if (!template) return <div className="loading">Loading…</div>;
+
+  // Build a label→result map for cells that have run, in order
+  function priorResults(currentIndex: number): Record<string, unknown> {
+    const out: Record<string, unknown> = {};
+    for (let i = 0; i < currentIndex; i++) {
+      const c = template!.cells[i];
+      if (cellResults[c.id] !== undefined) out[c.label] = cellResults[c.id];
+    }
+    return out;
+  }
 
   return (
     <div className="notebook">
@@ -59,10 +71,21 @@ export default function NotebookPage() {
       )}
 
       <div className="cells">
-        {template.cells.map(cell => (
+        {template.cells.map((cell, i) => (
           cell.type === 'query'
-            ? <QueryCellView key={cell.id} cell={cell} paramValues={paramValues} connections={connections} />
-            : <FormCellView key={cell.id} cell={cell} onSubmit={vals => console.log('form submit', vals)} />
+            ? <QueryCellView
+                key={cell.id}
+                cell={cell}
+                paramValues={paramValues}
+                priorResults={priorResults(i)}
+                connections={connections}
+                onResult={r => setCellResults(prev => ({ ...prev, [cell.id]: r }))}
+              />
+            : <FormCellView
+                key={cell.id}
+                cell={cell}
+                onSubmit={vals => setCellResults(prev => ({ ...prev, [cell.id]: vals }))}
+              />
         ))}
       </div>
     </div>
