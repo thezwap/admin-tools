@@ -34,7 +34,7 @@ export default function NotebookPage() {
     const out: Record<string, unknown> = {};
     for (let i = 0; i < currentIndex; i++) {
       const c = template!.cells[i];
-      if (cellResults[c.id] !== undefined) out[c.stepId] = cellResults[c.id];
+      if (cellResults[c.stepId] !== undefined) out[c.stepId] = cellResults[c.stepId];
     }
     return out;
   }
@@ -79,12 +79,13 @@ export default function NotebookPage() {
                 paramValues={paramValues}
                 priorResults={priorResults(i)}
                 connections={connections}
-                onResult={r => setCellResults(prev => ({ ...prev, [cell.id]: r }))}
+                onResult={r => setCellResults(prev => ({ ...prev, [cell.stepId]: r }))}
               />
             : <FormCellView
                 key={cell.id}
                 cell={cell}
-                onSubmit={vals => setCellResults(prev => ({ ...prev, [cell.id]: vals }))}
+                priorResults={priorResults(i)}
+                onSubmit={vals => setCellResults(prev => ({ ...prev, [cell.stepId]: vals }))}
               />
         ))}
       </div>

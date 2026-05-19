@@ -1,7 +1,7 @@
 {
   "id": "5ad23dd3-cbec-4735-a72f-7a2fdee2d7ba",
   "createdAt": "2026-05-19T01:07:11.805Z",
-  "updatedAt": "2026-05-19T21:54:09.944Z",
+  "updatedAt": "2026-05-19T22:05:11.044Z",
   "name": "Fix Albi Quote Date",
   "description": "After saving a change to Albi Deal, the QuoteDate gets updated. This sets it back to a previous date that you enter",
   "tags": [
@@ -30,8 +30,8 @@
       "label": "Enter New Date",
       "fields": [
         {
-          "name": "New QuoteDate",
-          "label": "NewQuoteDate",
+          "name": "NewQuoteDate",
+          "label": "New QuoteDate",
           "type": "date"
         }
       ],
