@@ -67,10 +67,9 @@ export default function QueryCellView({ cell, paramValues, priorResults, connect
       if (cell.dbType === 'mssql') {
         body = { ...base, sql: interp(cell.sql ?? '') };
       } else {
-        const [dbName, ...rest] = (cell.connectionName ?? '').split('/');
         body = {
           ...base,
-          dbName: rest.length ? rest.join('/') : dbName,
+          dbName: cell.dbName ?? '',
           collection: cell.collection,
           operation: cell.operation,
           filter: interp(cell.filter ?? '{}'),

@@ -212,6 +212,9 @@ export default function TemplateEditor() {
                       <label>Collection
                         <input value={cell.collection ?? ''} onChange={e => updateCell(i, { collection: e.target.value })} />
                       </label>
+                      <label>Database name
+                        <input value={cell.dbName ?? ''} onChange={e => updateCell(i, { dbName: e.target.value })} />
+                      </label>
                       <label>Operation
                         <select value={cell.operation ?? 'find'} onChange={e => updateCell(i, { operation: e.target.value as QueryCell['operation'] })}>
                           <option value="find">find</option>
@@ -220,8 +223,8 @@ export default function TemplateEditor() {
                         </select>
                       </label>
                     </div>
-                    <label>Filter (JSON, use {'{{param}}'} for parameters)
-                      <textarea rows={2} value={cell.filter ?? '{}'} onChange={e => updateCell(i, { filter: e.target.value })} />
+                    <label>Filter (JSON — use double quotes, e.g. {"{"}"field": "value"{"}"}  )
+                      <textarea rows={2} value={cell.filter ?? '{}'} placeholder='{"field": "value"}' onChange={e => updateCell(i, { filter: e.target.value })} />
                     </label>
                     {cell.operation !== 'find' && cell.operation !== 'deleteMany' && (
                       <label>Update (JSON)

@@ -16,6 +16,7 @@ export interface QueryCell {
   // mongodb
   collection?: string;
   operation?: 'find' | 'updateMany' | 'deleteMany';
+  dbName?: string;
   filter?: string;   // JSON string
   update?: string;   // JSON string
 }

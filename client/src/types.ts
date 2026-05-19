@@ -14,6 +14,7 @@ export interface QueryCell {
   sql?: string;
   collection?: string;
   operation?: 'find' | 'updateMany' | 'deleteMany';
+  dbName?: string;
   filter?: string;
   update?: string;
 }
