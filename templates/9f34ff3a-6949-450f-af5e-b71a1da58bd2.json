@@ -1,7 +1,7 @@
 {
   "id": "9f34ff3a-6949-450f-af5e-b71a1da58bd2",
   "createdAt": "2026-05-19T21:13:08.748Z",
-  "updatedAt": "2026-05-19T21:42:35.127Z",
+  "updatedAt": "2026-05-19T21:47:05.784Z",
   "name": "Update Hubspot DealID for Albi Quote or Order",
   "description": "Update Hubspot DealID in SQL DB for Albi Quote or Order",
   "tags": [
@@ -53,7 +53,7 @@
       "stepId": "Step4",
       "dbType": "mssql",
       "connectionName": "LOCAL_SQL",
-      "sql": "UPDATE Quotes SET HubspotDealID = {{Steps.Step3.NewHubspotDealID}} WHERE QuoteID = {{QuoteOrOrderID}};"
+      "sql": "UPDATE Quotes SET HubspotDealID = {{steps.Step3.NewHubspotDealID}} WHERE QuoteID = {{QuoteOrOrderID}};"
     },
     {
       "id": "e3f13866-80a3-4149-a6de-03db7c7b3660",
@@ -62,7 +62,7 @@
       "stepId": "Step5",
       "dbType": "mssql",
       "connectionName": "LOCAL_SQL",
-      "sql": "UPDATE Orders SET HubspotDealID = {{Steps.Step3.NewHubspotDealID}} WHERE OrderID = {{QuoteOrOrderID}};"
+      "sql": "UPDATE Orders SET HubspotDealID = {{steps.Step3.NewHubspotDealID}} WHERE OrderID = {{QuoteOrOrderID}};"
     }
   ]
 }

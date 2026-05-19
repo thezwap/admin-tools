@@ -1,9 +1,9 @@
 {
   "id": "5ad23dd3-cbec-4735-a72f-7a2fdee2d7ba",
   "createdAt": "2026-05-19T01:07:11.805Z",
-  "updatedAt": "2026-05-19T20:45:29.716Z",
+  "updatedAt": "2026-05-19T21:54:09.944Z",
   "name": "Fix Albi Quote Date",
-  "description": "After saving a change to Albi Deal, the QuoteDate gets updated. This sets it back to a previous date",
+  "description": "After saving a change to Albi Deal, the QuoteDate gets updated. This sets it back to a previous date that you enter",
   "tags": [
     "Albi"
   ],
@@ -18,22 +18,24 @@
     {
       "id": "7922ecf0-5f14-49ba-8da5-703059b16ade",
       "type": "query",
-      "label": "GetDate",
+      "label": "Get Existing Date",
       "dbType": "mssql",
       "connectionName": "LOCAL_SQL",
-      "sql": "SELECT [QuoteDate], [clientid] FROM Quotes WHERE QuoteID = {{QuoteID}};"
+      "sql": "SELECT [QuoteDate], [clientid] FROM Quotes WHERE QuoteID = {{QuoteID}};",
+      "stepId": "Step1"
     },
     {
       "id": "bd67f720-8607-4683-b118-45948b39e496",
       "type": "form",
-      "label": "New Form",
+      "label": "Enter New Date",
       "fields": [
         {
-          "name": "Current Quote Date",
-          "label": "{{steps.GetDate.rows.0.QuoteDate}}",
-          "type": "text"
+          "name": "New QuoteDate",
+          "label": "NewQuoteDate",
+          "type": "date"
         }
-      ]
+      ],
+      "stepId": "Step2"
     },
     {
       "id": "c4bb76b5-ef09-447c-b2db-f72c13251c4f",
@@ -41,7 +43,8 @@
       "label": "GetRef",
       "dbType": "mssql",
       "connectionName": "LOCAL_SQL",
-      "sql": "SELECT ref FROM tclient where clientid = {{steps.GetDate.rows.0.clientid}}"
+      "sql": "UPDATE Quotes SET QuoteDate = CONVERT(date, '{{steps.Step2.NewQuoteDate}}')",
+      "stepId": "Step3"
     }
   ]
 }

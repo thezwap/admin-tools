@@ -92,6 +92,12 @@ export default function QueryCellView({ cell, paramValues, priorResults, connect
   const availableSteps = Object.keys(priorResults);
   const selfRef = (cell.sql ?? cell.filter ?? '').includes(`{{steps.${cell.stepId}.`);
 
+  // Find any {{steps.X.*}} references in the SQL/filter that haven't run yet
+  const content = cell.sql ?? cell.filter ?? '';
+  const referencedSteps = [...content.matchAll(/\{\{steps\.(\w+)\./g)].map(m => m[1]);
+  const missingSteps = [...new Set(referencedSteps)].filter(s => s !== cell.stepId && !availableSteps.includes(s));
+  const missingDeps = missingSteps.length > 0;
+
   return (
     <div className={`cell cell-query status-${status}`}>
       <div className="cell-header">
@@ -100,6 +106,7 @@ export default function QueryCellView({ cell, paramValues, priorResults, connect
         <span className="cell-type">query · {cell.dbType}</span>
         {!connExists && <span className="warn">⚠ connection "{cell.connectionName}" not configured</span>}
         {selfRef && <span className="warn">⚠ references own step ID "{cell.stepId}" — use a prior step's ID instead</span>}
+        {missingDeps && <span className="warn">⚠ waiting for: {missingSteps.join(', ')}</span>}
       </div>
 
       {availableSteps.length > 0 && (
@@ -121,7 +128,7 @@ export default function QueryCellView({ cell, paramValues, priorResults, connect
 
       <div className="cell-actions">
         {status !== 'running' && status !== 'committed' && (
-          <button onClick={() => run(isMutating)} disabled={!connExists}>
+          <button onClick={() => run(isMutating)} disabled={!connExists || missingDeps}>
             {isMutating ? 'Dry Run' : 'Run'}
           </button>
         )}
