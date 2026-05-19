@@ -14,7 +14,7 @@ async function getPool(connStr: string): Promise<sql.ConnectionPool> {
 const MUTATING = /^\s*(insert|update|delete|merge|truncate)\b/i;
 
 export interface MssqlResult {
-  rows: sql.IRecordSet<unknown>[];
+  rows: sql.IRecordSet<unknown>;
   rowsAffected: number[];
   dryRun: boolean;
 }
@@ -36,7 +36,7 @@ export async function runMssql(
       for (const [k, v] of Object.entries(params)) req.input(k, v);
       const result = await req.query(query);
       await tx.rollback();
-      return { rows: result.recordsets, rowsAffected: result.rowsAffected, dryRun: true };
+      return { rows: result.recordsets[0] ?? [], rowsAffected: result.rowsAffected, dryRun: true };
     } catch (e) {
       await tx.rollback().catch(() => {});
       throw e;
@@ -46,5 +46,5 @@ export async function runMssql(
   const req = pool.request();
   for (const [k, v] of Object.entries(params)) req.input(k, v);
   const result = await req.query(query);
-  return { rows: result.recordsets, rowsAffected: result.rowsAffected, dryRun: false };
+  return { rows: result.recordsets[0] ?? [], rowsAffected: result.rowsAffected, dryRun: false };
 }

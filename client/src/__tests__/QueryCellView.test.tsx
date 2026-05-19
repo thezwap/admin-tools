@@ -20,7 +20,7 @@ const connections: Connection[] = [{ name: 'PROD_SQL', type: 'mssql' }];
 const noop = () => {};
 
 beforeEach(() => {
-  vi.spyOn(apiModule.api, 'execute').mockResolvedValue({ rows: [[{ id: 1 }]], rowsAffected: [0], dryRun: false });
+  vi.spyOn(apiModule.api, 'execute').mockResolvedValue({ rows: [{ id: 1 }], rowsAffected: [0], dryRun: false });
 });
 
 describe('QueryCellView', () => {
