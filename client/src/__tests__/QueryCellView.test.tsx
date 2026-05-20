@@ -6,17 +6,17 @@ import type { QueryCell, Connection } from '../types';
 
 const selectCell: QueryCell = {
   id: '1', type: 'query', label: 'Get Users', stepId: 'Step1', dbType: 'mssql',
-  connectionName: 'PROD_SQL', sql: 'SELECT * FROM users WHERE id = {{userId}}',
+  connectionName: 'LOCAL_SQL', sql: 'SELECT * FROM users WHERE id = {{userId}}',
 };
 const updateCell: QueryCell = {
   id: '2', type: 'query', label: 'Fix Email', stepId: 'Step2', dbType: 'mssql',
-  connectionName: 'PROD_SQL', sql: 'UPDATE users SET email = {{email}} WHERE id = {{userId}}',
+  connectionName: 'LOCAL_SQL', sql: 'UPDATE users SET email = {{email}} WHERE id = {{userId}}',
 };
 const stepsCell: QueryCell = {
   id: '3', type: 'query', label: 'Update From Step', stepId: 'Step3', dbType: 'mssql',
-  connectionName: 'PROD_SQL', sql: "UPDATE users SET flag=1 WHERE id = {{steps.Step1.rows.0.id}}",
+  connectionName: 'LOCAL_SQL', sql: "UPDATE users SET flag=1 WHERE id = {{steps.Step1.rows.0.id}}",
 };
-const connections: Connection[] = [{ name: 'PROD_SQL', type: 'mssql' }];
+const connections: Connection[] = [{ name: 'LOCAL_SQL', type: 'mssql' }];
 const noop = () => {};
 
 beforeEach(() => {
@@ -55,7 +55,7 @@ describe('QueryCellView', () => {
 
   it('warns when connection is not configured', () => {
     render(<QueryCellView cell={selectCell} paramValues={{}} priorResults={{}} connections={[]} onResult={noop} />);
-    expect(screen.getByText(/connection "PROD_SQL" not configured/)).toBeInTheDocument();
+    expect(screen.getByText(/connection "LOCAL_SQL" not configured/)).toBeInTheDocument();
   });
 
   it('interpolates steps.* references into SQL display', () => {
@@ -67,7 +67,7 @@ describe('QueryCellView', () => {
   it('leaves {{steps.*}} token intact when path does not resolve', () => {
     const missingPathCell: QueryCell = {
       id: '4', type: 'query', label: 'Test', stepId: 'Step4', dbType: 'mssql',
-      connectionName: 'PROD_SQL', sql: "SELECT {{steps.Step1.rows.0.missing}}",
+      connectionName: 'LOCAL_SQL', sql: "SELECT {{steps.Step1.rows.0.missing}}",
     };
     const priorResults = { 'Step1': { rows: [{ id: 99 }] } };
     render(<QueryCellView cell={missingPathCell} paramValues={{}} priorResults={priorResults} connections={connections} onResult={noop} />);

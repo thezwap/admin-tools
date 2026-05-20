@@ -5,7 +5,7 @@ import TemplateEditor from '../pages/TemplateEditor';
 import * as apiModule from '../api';
 
 beforeEach(() => {
-  vi.spyOn(apiModule.api, 'getConnections').mockResolvedValue([{ name: 'PROD_SQL', type: 'mssql' }]);
+  vi.spyOn(apiModule.api, 'getConnections').mockResolvedValue([{ name: 'LOCAL_SQL', type: 'mssql' }]);
   vi.spyOn(apiModule.api, 'createTemplate').mockResolvedValue({
     id: 'new-id', name: 'Test', description: '', tags: [], parameters: [], cells: [],
     createdAt: '', updatedAt: '',
