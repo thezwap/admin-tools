@@ -101,6 +101,16 @@ export default function TemplateEditor() {
     }
   }
 
+  async function deleteTemplate() {
+    if (!confirm(`Delete "${form.name}"? This cannot be undone.`)) return;
+    try {
+      await api.deleteTemplate(id!);
+      navigate('/');
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
   if (error) return <div className="error-page">{error}</div>;
 
   return (
@@ -108,6 +118,7 @@ export default function TemplateEditor() {
       <div className="editor-header">
         <button onClick={() => navigate('/')}>← Back</button>
         <h1>{isNew ? 'New Template' : 'Edit Template'}</h1>
+        {!isNew && <button className="delete-btn" onClick={deleteTemplate}>Delete</button>}
         <button onClick={save} disabled={saving || !form.name}>
           {saving ? 'Saving…' : 'Save'}
         </button>

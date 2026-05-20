@@ -1,7 +1,7 @@
 {
   "id": "5c8d751c-a0ed-4750-afb5-197fba02908c",
   "createdAt": "2026-05-19T22:16:31.896Z",
-  "updatedAt": "2026-05-20T00:09:09.339Z",
+  "updatedAt": "2026-05-20T00:19:11.914Z",
   "name": "Test compare between SQL and Mongo",
   "description": "Testing",
   "tags": [],
@@ -19,7 +19,7 @@
       "label": "New Query",
       "stepId": "Step2",
       "dbType": "mongodb",
-      "connectionName": "LOCAL_SQL",
+      "connectionName": "LOCAL_MONGO",
       "sql": "",
       "collection": "resalequotes",
       "filter": "{\"data.dealID\": \"{{QuoteID}}\"} ",
