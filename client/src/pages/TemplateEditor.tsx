@@ -185,7 +185,11 @@ export default function TemplateEditor() {
               <div className="cell-editor-body">
                 <div className="row">
                   <label>DB Type
-                    <select value={cell.dbType} onChange={e => updateCell(i, { dbType: e.target.value as 'mssql' | 'mongodb' })}>
+                    <select value={cell.dbType} onChange={e => {
+                      const dbType = e.target.value as 'mssql' | 'mongodb';
+                      const firstMatch = connections.find(c => c.type === dbType)?.name ?? '';
+                      updateCell(i, { dbType, connectionName: firstMatch });
+                    }}>
                       <option value="mssql">MSSQL</option>
                       <option value="mongodb">MongoDB</option>
                     </select>

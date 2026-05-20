@@ -12,6 +12,7 @@ export function getConnections(env: NodeJS.ProcessEnv = process.env): Connection
 
 export function getConnectionString(name: string, env: NodeJS.ProcessEnv = process.env): string {
   const val = env[`CONN_${name}`];
+  console.log(`Getting connection string for ${name}: ${val ? 'FOUND' : 'NOT FOUND'}`);
   if (!val) throw Object.assign(new Error(`Connection not found: ${name}`), { status: 404 });
   return val;
 }
